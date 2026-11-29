@@ -5,7 +5,9 @@
   line-height: 1.8 !important;
 }
 
-.lesson-content h2, .policy-page h2 {
+/* The :not(.lx *) parts keep these legacy !important rules off the animated
+   lesson components in lesson-animations.css, which style their own text. */
+.lesson-content h2:not(.lx *), .policy-page h2 {
   color: #095EB1 !important;
   font-size: 2rem !important;
   font-weight: 700 !important;
@@ -14,45 +16,45 @@
   padding-bottom: 0.75rem !important;
 }
 
-.lesson-content h3, .policy-page h3 {
+.lesson-content h3:not(.lx *), .policy-page h3 {
   color: #1e293b !important;
   font-size: 1.5rem !important;
   font-weight: 600 !important;
   margin: 2rem 0 1rem !important;
 }
 
-.lesson-content h4, .policy-page h4 {
+.lesson-content h4:not(.lx *), .policy-page h4 {
   color: #475569 !important;
   font-size: 1.125rem !important;
   font-weight: 600 !important;
   margin: 1.5rem 0 0.75rem !important;
 }
 
-.lesson-content p, .policy-page p {
+.lesson-content p:not(.lx *), .policy-page p {
   color: #334155 !important;
   margin-bottom: 1.25rem !important;
   font-size: 1.0625rem !important;
 }
 
-.lesson-content ul, .policy-page ul {
+.lesson-content ul:not(.lx *), .policy-page ul {
   list-style-type: disc !important;
   padding-left: 2rem !important;
   margin-bottom: 1.5rem !important;
 }
 
-.lesson-content ol, .policy-page ol {
+.lesson-content ol:not(.lx *), .policy-page ol {
   list-style-type: decimal !important;
   padding-left: 2rem !important;
   margin-bottom: 1.5rem !important;
 }
 
-.lesson-content li, .policy-page li {
+.lesson-content li:not(.lx *), .policy-page li {
   color: #334155 !important;
   margin-bottom: 0.75rem !important;
   line-height: 1.7 !important;
 }
 
-.lesson-content strong, .policy-page strong {
+.lesson-content strong:not(.lx *), .policy-page strong {
   color: #0F172A !important;
   font-weight: 600 !important;
 }

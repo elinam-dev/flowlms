@@ -1,0 +1,487 @@
+/*
+ * Animated lesson components ("lx-*").
+ *
+ * Lesson slides used to be screenshots. They are now plain HTML that uses the
+ * classes below, so text is real text and diagrams are HTML/SVG that animate
+ * in when the page opens. Lesson HTML goes through DOMPurify, which strips
+ * <style> and scripts, so every visual rule lives here, keyed off classes.
+ *
+ * Components
+ *   .lx                  root wrapper for one converted slide
+ *   .lx-banner           section title bar   (.lx-kicker for the small label)
+ *   .lx-lead             intro sentence
+ *   .lx-checklist        <ul> of outcomes with animated check marks
+ *   .lx-points           <ul> of key points with numbered badges
+ *   .lx-bullets          plain bullet list, staggered
+ *   .lx-timeline         .lx-tl-item > .lx-tl-mark + .lx-tl-body
+ *   .lx-flow             .lx-step items joined by animated arrows (process)
+ *   .lx-cards            grid of .lx-card
+ *   .lx-pyramid          .lx-level rows, narrow at top
+ *   .lx-compare          two (or more) .lx-col columns
+ *   .lx-hub              .lx-hub-core with .lx-spoke items around it
+ *   .lx-chips            <ul> of short tags (names of types, parts, etc.)
+ *   .lx-callout / .lx-quote / .lx-def / .lx-formula
+ *   .lx-figure           wraps an inline <svg> diagram + <figcaption>
+ *       inside SVG:  .lx-draw (line draws itself, needs pathLength="1"),
+ *                    .lx-pop (scales in), .lx-fade, .lx-march (moving dashes),
+ *                    .lx-pulse, .lx-spin; stagger with style="--i:3"
+ */
+
+.lesson-content .lx {
+  --lx-blue: #095EB1;
+  --lx-blue-2: #0369A1;
+  --lx-ink: #0F172A;
+  --lx-body: #334155;
+  --lx-muted: #64748b;
+  --lx-line: #e2e8f0;
+  --lx-soft: #f1f6fc;
+  --lx-accent: #f59e0b;
+  --lx-green: #059669;
+  --lx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  text-align: left;
+  color: var(--lx-body);
+}
+
+/* ---------- entrance keyframes ---------- */
+@keyframes lx-rise   { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes lx-slide  { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes lx-scale  { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+@keyframes lx-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lx-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes lx-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes lx-dash   { to { stroke-dashoffset: 0; } }
+@keyframes lx-march  { to { stroke-dashoffset: -24; } }
+@keyframes lx-pulse  { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.75; transform: scale(1.06); } }
+@keyframes lx-spin   { to { transform: rotate(360deg); } }
+@keyframes lx-check  { from { transform: scale(0) rotate(-45deg); } to { transform: scale(1) rotate(0); } }
+@keyframes lx-nudge  { 0%, 100% { transform: translateX(0); opacity: 0.55; } 50% { transform: translateX(5px); opacity: 1; } }
+@keyframes lx-nudge-y{ 0%, 100% { transform: translateY(0); opacity: 0.55; } 50% { transform: translateY(5px); opacity: 1; } }
+
+/* stagger index: each child gets --i from its position */
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(1)  { --i: 1; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(2)  { --i: 2; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(3)  { --i: 3; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(4)  { --i: 4; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(5)  { --i: 5; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(6)  { --i: 6; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(7)  { --i: 7; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(8)  { --i: 8; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(9)  { --i: 9; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(10) { --i: 10; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(11) { --i: 11; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(12) { --i: 12; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(13) { --i: 13; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(14) { --i: 14; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(15) { --i: 15; }
+.lesson-content :is(.lx-stagger, .lx-checklist, .lx-points, .lx-bullets, .lx-timeline, .lx-flow, .lx-cards, .lx-pyramid, .lx-compare, .lx-hub, .lx-chips) > *:nth-child(n+16) { --i: 16; }
+
+/* ---------- banner ---------- */
+.lesson-content .lx-banner {
+  position: relative;
+  margin: 0 0 1.75rem;
+  padding: 1.1rem 1.4rem 1.1rem 1.6rem;
+  border-radius: 14px;
+  background: linear-gradient(120deg, var(--lx-soft) 0%, #ffffff 100%);
+  border: 1px solid var(--lx-line);
+  overflow: hidden;
+  animation: lx-rise 0.6s var(--lx-ease) both;
+}
+.lesson-content .lx-banner::before {
+  content: "";
+  position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: linear-gradient(180deg, var(--lx-blue), var(--lx-blue-2));
+  transform-origin: top;
+  animation: lx-grow-y 0.7s var(--lx-ease) 0.1s both;
+}
+.lesson-content .lx-banner h2,
+.lesson-content .lx-banner h3 {
+  margin: 0; padding: 0; border: 0;
+  color: var(--lx-ink);
+  font-size: 1.6rem; font-weight: 700; line-height: 1.25;
+}
+.lesson-content .lx-kicker {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--lx-blue);
+}
+
+.lesson-content .lx-lead {
+  font-size: 1.1rem; color: var(--lx-body);
+  margin: 0 0 1.25rem;
+  animation: lx-fadein 0.6s ease 0.2s both;
+}
+.lesson-content .lx h3 { margin-top: 1.75rem; }
+
+/* ---------- lists ---------- */
+.lesson-content .lx-checklist,
+.lesson-content .lx-points,
+.lesson-content .lx-bullets {
+  list-style: none; padding: 0; margin: 0 0 1.5rem;
+  counter-reset: lx;
+}
+.lesson-content .lx-checklist > li,
+.lesson-content .lx-points > li,
+.lesson-content .lx-bullets > li {
+  position: relative;
+  margin: 0 0 0.6rem;
+  animation: lx-slide 0.5s var(--lx-ease) both;
+  animation-delay: calc(0.15s + var(--i, 1) * 0.07s);
+}
+
+.lesson-content .lx-checklist > li {
+  padding: 0.7rem 1rem 0.7rem 3rem;
+  background: #fff;
+  border: 1px solid var(--lx-line);
+  border-radius: 10px;
+}
+.lesson-content .lx-checklist > li::before {
+  content: "";
+  position: absolute; left: 0.9rem; top: 0.95rem;
+  width: 1.25rem; height: 1.25rem; border-radius: 50%;
+  background: var(--lx-green);
+}
+.lesson-content .lx-checklist > li::after {
+  content: "";
+  position: absolute; left: 1.28rem; top: 1.12rem;
+  width: 0.35rem; height: 0.65rem;
+  border: solid #fff; border-width: 0 2px 2px 0;
+  transform-origin: center;
+  animation: lx-check 0.35s var(--lx-ease) both;
+  animation-delay: calc(0.4s + var(--i, 1) * 0.07s);
+  rotate: 45deg;
+}
+
+.lesson-content .lx-points > li {
+  counter-increment: lx;
+  padding: 0.8rem 1rem 0.8rem 3.4rem;
+  border-left: 3px solid var(--lx-line);
+  background: linear-gradient(90deg, var(--lx-soft), transparent 70%);
+  border-radius: 0 10px 10px 0;
+}
+.lesson-content .lx-points > li::before {
+  content: counter(lx, decimal-leading-zero);
+  position: absolute; left: 0.85rem; top: 0.8rem;
+  font-size: 0.8rem; font-weight: 700; color: var(--lx-blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-content .lx-bullets > li { padding-left: 1.5rem; }
+.lesson-content .lx-bullets > li::before {
+  content: "";
+  position: absolute; left: 0.2rem; top: 0.72em;
+  width: 0.5rem; height: 0.5rem; border-radius: 2px;
+  background: var(--lx-blue);
+}
+
+/* ---------- timeline ---------- */
+.lesson-content .lx-timeline {
+  position: relative;
+  margin: 0.5rem 0 1.5rem;
+  padding-left: 2rem;
+}
+.lesson-content .lx-timeline::before {
+  content: "";
+  position: absolute; left: 0.55rem; top: 0.4rem; bottom: 0.4rem; width: 2px;
+  background: linear-gradient(var(--lx-blue), var(--lx-blue-2));
+  transform-origin: top;
+  animation: lx-grow-y 1.2s var(--lx-ease) 0.2s both;
+}
+.lesson-content .lx-tl-item {
+  position: relative;
+  margin-bottom: 1.1rem;
+  animation: lx-rise 0.5s var(--lx-ease) both;
+  animation-delay: calc(0.25s + var(--i, 1) * 0.15s);
+}
+.lesson-content .lx-tl-item::before {
+  content: "";
+  position: absolute; left: -1.85rem; top: 0.35rem;
+  width: 0.9rem; height: 0.9rem; border-radius: 50%;
+  background: #fff; border: 3px solid var(--lx-blue);
+}
+.lesson-content .lx-tl-mark {
+  display: inline-block;
+  font-weight: 700; color: var(--lx-blue);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 0.15rem;
+}
+.lesson-content .lx-tl-body { margin: 0; }
+
+/* ---------- process flow ---------- */
+.lesson-content .lx-flow {
+  display: flex; flex-wrap: wrap; align-items: stretch;
+  gap: 0.5rem;
+  margin: 1rem 0 1.75rem;
+}
+.lesson-content .lx-step {
+  flex: 1 1 96px;
+  position: relative;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--lx-line);
+  border-top: 4px solid var(--lx-blue);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  animation: lx-rise 0.5s var(--lx-ease) both;
+  animation-delay: calc(0.2s + var(--i, 1) * 0.18s);
+}
+.lesson-content .lx-step strong { display: block; color: var(--lx-ink); margin-bottom: 0.25rem; }
+.lesson-content .lx-step p { margin: 0; font-size: 0.95rem; }
+.lesson-content .lx-step-n {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.7rem; height: 1.7rem; border-radius: 50%;
+  background: var(--lx-blue); color: #fff;
+  font-size: 0.8rem; font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.lesson-content .lx-arrow {
+  flex: 0 0 auto; align-self: center;
+  color: var(--lx-blue); font-size: 1.4rem; line-height: 1;
+  animation: lx-nudge 1.6s ease-in-out infinite, lx-fadein 0.4s ease both;
+  animation-delay: 0s, calc(0.3s + var(--i, 1) * 0.18s);
+}
+.lesson-content .lx-flow.lx-vertical { flex-direction: column; }
+.lesson-content .lx-flow.lx-vertical .lx-arrow { animation-name: lx-nudge-y, lx-fadein; }
+@media (max-width: 640px) {
+  .lesson-content .lx-flow { flex-direction: column; }
+  .lesson-content .lx-arrow { transform: rotate(90deg); animation: none; }
+}
+
+/* ---------- cards ---------- */
+.lesson-content .lx-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0 1.75rem;
+}
+.lesson-content .lx-card {
+  padding: 1.1rem 1.2rem;
+  background: #fff;
+  border: 1px solid var(--lx-line);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  animation: lx-scale 0.5s var(--lx-ease) both;
+  animation-delay: calc(0.15s + var(--i, 1) * 0.09s);
+}
+.lesson-content .lx-card:hover {
+  transform: translateY(-3px);
+  border-color: #bcd3ec;
+  box-shadow: 0 8px 20px rgba(9, 94, 177, 0.10);
+}
+.lesson-content .lx-card h4 { margin: 0 0 0.4rem; color: var(--lx-ink); font-size: 1.05rem; }
+.lesson-content .lx-card p { margin: 0; font-size: 0.97rem; }
+.lesson-content .lx-card ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+.lesson-content .lx-card li { margin-bottom: 0.25rem; font-size: 0.95rem; }
+.lesson-content .lx-tag {
+  display: inline-block;
+  padding: 0.1rem 0.55rem; margin-bottom: 0.5rem;
+  border-radius: 999px;
+  background: var(--lx-soft); color: var(--lx-blue);
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em;
+}
+
+/* ---------- pyramid ---------- */
+.lesson-content .lx-pyramid {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0.35rem; margin: 1rem 0 1.75rem;
+}
+.lesson-content .lx-level {
+  width: calc(30% + var(--i, 1) * 14%);
+  max-width: 100%;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  color: #fff;
+  border-radius: 8px;
+  background: hsl(210 90% calc(26% + var(--i, 1) * 6%));
+  animation: lx-scale 0.5s var(--lx-ease) both;
+  animation-delay: calc(0.15s + var(--i, 1) * 0.15s);
+}
+.lesson-content .lx-level strong { color: #fff; display: block; }
+.lesson-content .lx-level span { font-size: 0.9rem; opacity: 0.9; }
+
+/* ---------- compare ---------- */
+.lesson-content .lx-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem; margin: 1rem 0 1.75rem;
+}
+.lesson-content .lx-col {
+  padding: 1.1rem 1.2rem;
+  border-radius: 12px;
+  border: 1px solid var(--lx-line);
+  background: #fff;
+  animation: lx-rise 0.5s var(--lx-ease) both;
+  animation-delay: calc(0.15s + var(--i, 1) * 0.15s);
+}
+.lesson-content .lx-col > h4 {
+  margin: 0 0 0.6rem; padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--lx-blue);
+  color: var(--lx-ink);
+}
+.lesson-content .lx-col.lx-alt > h4 { border-bottom-color: var(--lx-accent); }
+.lesson-content .lx-col ul { margin: 0; padding-left: 1.2rem; }
+
+/* ---------- hub & spokes ---------- */
+.lesson-content .lx-hub {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem; margin: 1rem 0 1.75rem;
+}
+.lesson-content .lx-hub-core {
+  grid-column: 1 / -1; justify-self: center;
+  padding: 0.9rem 1.6rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--lx-blue), var(--lx-blue-2));
+  color: #fff; font-weight: 700; text-align: center;
+  box-shadow: 0 0 0 0 rgba(9, 94, 177, 0.35);
+  animation: lx-scale 0.5s var(--lx-ease) both, lx-ring 2.4s ease-out 0.8s infinite;
+}
+@keyframes lx-ring { 0% { box-shadow: 0 0 0 0 rgba(9,94,177,0.35); } 100% { box-shadow: 0 0 0 16px rgba(9,94,177,0); } }
+.lesson-content .lx-spoke {
+  position: relative;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background: var(--lx-soft);
+  border: 1px solid #d6e4f3;
+  text-align: center;
+  animation: lx-scale 0.45s var(--lx-ease) both;
+  animation-delay: calc(0.2s + var(--i, 1) * 0.1s);
+}
+.lesson-content .lx-spoke strong { display: block; color: var(--lx-ink); }
+
+/* ---------- chips ---------- */
+.lesson-content .lx-chips {
+  display: flex; flex-wrap: wrap; gap: 0.5rem;
+  list-style: none; padding: 0; margin: 0.75rem 0 1.5rem;
+}
+.lesson-content .lx-chips > li {
+  margin: 0;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #d6e4f3;
+  color: var(--lx-ink);
+  font-size: 0.9rem; line-height: 1.4;
+  animation: lx-scale 0.4s var(--lx-ease) both;
+  animation-delay: calc(0.2s + var(--i, 1) * 0.05s);
+}
+
+/* ---------- callouts ---------- */
+.lesson-content .lx-callout,
+.lesson-content .lx-def {
+  margin: 1.25rem 0;
+  padding: 1rem 1.2rem;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 4px solid var(--lx-accent);
+  animation: lx-rise 0.5s var(--lx-ease) 0.3s both;
+}
+.lesson-content .lx-def { background: var(--lx-soft); border-color: #d6e4f3; border-left-color: var(--lx-blue); }
+.lesson-content .lx-callout p:last-child,
+.lesson-content .lx-def p:last-child { margin-bottom: 0; }
+.lesson-content .lx-def dfn { font-style: normal; font-weight: 700; color: var(--lx-ink); }
+.lesson-content .lx-quote {
+  margin: 1.25rem 0;
+  padding: 0.5rem 0 0.5rem 1.2rem;
+  border-left: 3px solid var(--lx-blue);
+  font-size: 1.15rem; font-style: italic; color: var(--lx-ink);
+  animation: lx-fadein 0.8s ease 0.2s both;
+}
+.lesson-content .lx-formula {
+  display: inline-block;
+  margin: 0.2rem 0;
+  padding: 0.35rem 0.7rem;
+  border-radius: 6px;
+  background: #0f172a; color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92rem;
+}
+.lesson-content .lx-formula b { color: #7dd3fc; font-weight: 600; }
+
+/* ---------- tables inside lx get a softer entrance ---------- */
+.lesson-content .lx table { animation: lx-rise 0.6s var(--lx-ease) 0.2s both; }
+
+/* ---------- compact financial statements (<table class="lx-fin">) ---------- */
+.lesson-content .lx-fin th, .lesson-content .lx-fin td { padding: 0.4rem 0.75rem !important; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.lesson-content .lx-fin td:not(:first-child), .lesson-content .lx-fin th:not(:first-child) { text-align: right !important; width: 7rem; }
+.lesson-content .lx-fin td:first-child { min-width: 13rem; }
+.lesson-content .lx-journal td:first-child, .lesson-content .lx-taccount td:first-child { min-width: 0; width: 5.5rem; }
+.lesson-content .lx-journal td:nth-child(2), .lesson-content .lx-journal th:nth-child(2),
+.lesson-content .lx-taccount td:nth-child(2), .lesson-content .lx-taccount td:nth-child(4),
+.lesson-content .lx-taccount td:nth-child(5), .lesson-content .lx-taccount th { text-align: left !important; width: auto; }
+.lesson-content .lx-fin tr.lx-total td { border-top: 2px solid #0f172a; font-weight: 700; }
+
+/* ---------- click-to-reveal answers (<details class="lx-reveal">) ---------- */
+.lesson-content .lx-reveal { margin: 1rem 0 1.5rem; border: 1px solid #bbf7d0; border-radius: 10px; background: #f0fdf4; }
+.lesson-content .lx-reveal > summary { cursor: pointer; padding: 0.75rem 1rem; font-weight: 600; color: #047857; list-style: none; }
+.lesson-content .lx-reveal > summary::before { content: "\25B8  "; }
+.lesson-content .lx-reveal[open] > summary::before { content: "\25BE  "; }
+.lesson-content .lx-reveal > div { padding: 0 1rem 1rem; animation: lx-rise .4s ease both; }
+.lesson-content .lx-reveal p { margin-bottom: 0.4rem; }
+
+/* ---------- SVG figures ---------- */
+.lesson-content .lx-figure {
+  margin: 1.25rem 0 1.75rem;
+  padding: 1rem;
+  border: 1px solid var(--lx-line);
+  border-radius: 14px;
+  background: #fff;
+  text-align: center;
+}
+.lesson-content .lx-figure svg { width: 100%; height: auto; max-width: 820px; overflow: visible; }
+.lesson-content .lx-figure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.875rem; color: var(--lx-muted);
+}
+.lesson-content .lx-figure text { font-family: inherit; }
+
+.lesson-content .lx-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: lx-dash 1.2s var(--lx-ease) both;
+  animation-delay: calc(0.1s + var(--i, 0) * 0.15s);
+}
+.lesson-content .lx-pop {
+  transform-box: fill-box; transform-origin: center;
+  animation: lx-scale 0.5s var(--lx-ease) both;
+  animation-delay: calc(0.1s + var(--i, 0) * 0.12s);
+}
+.lesson-content .lx-fade {
+  animation: lx-fadein 0.6s ease both;
+  animation-delay: calc(0.2s + var(--i, 0) * 0.12s);
+}
+.lesson-content .lx-march {
+  stroke-dasharray: 6 6;
+  animation: lx-march 1s linear infinite;
+}
+.lesson-content .lx-pulse {
+  transform-box: fill-box; transform-origin: center;
+  animation: lx-pulse 2.2s ease-in-out infinite;
+}
+.lesson-content .lx-spin {
+  transform-box: fill-box; transform-origin: center;
+  animation: lx-spin 18s linear infinite;
+}
+
+/* ---------- mechanism loops (valves etc.) ----------
+   .lx-bob  : slides by --dx/--dy and back (gate, plunger, disc lift)
+   .lx-turn : rotates to --deg and back (ball, butterfly, swing check) */
+@keyframes lx-bob  { 0%, 15% { transform: translate(0, 0); } 45%, 65% { transform: translate(var(--dx, 0px), var(--dy, 0px)); } 95%, 100% { transform: translate(0, 0); } }
+@keyframes lx-settle { 0% { transform: rotate(-10deg); } 40% { transform: rotate(6deg); } 70% { transform: rotate(-2deg); } 100% { transform: rotate(0); } }
+@keyframes lx-turn { 0%, 15% { transform: rotate(0deg); } 45%, 65% { transform: rotate(var(--deg, 90deg)); } 95%, 100% { transform: rotate(0deg); } }
+.lesson-content .lx-bob  { animation: lx-bob 4s ease-in-out infinite; }
+.lesson-content .lx-turn { transform-box: fill-box; transform-origin: center; animation: lx-turn 4s ease-in-out infinite; }
+
+/* ---------- accessibility ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .lesson-content .lx *,
+  .lesson-content .lx *::before,
+  .lesson-content .lx *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .lesson-content .lx-draw { stroke-dasharray: none; stroke-dashoffset: 0; }
+}
